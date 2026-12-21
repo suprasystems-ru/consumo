@@ -176,16 +176,20 @@ private fun CategoryTreeRow(node: CategoryNode, onClick: () -> Unit) {
                 node.iconKey + " " + node.name + if (node.isArchived) s("archived_suffix") else "",
                 color = if (node.isArchived) ConsumoColors.TextSecondary else ConsumoColors.TextPrimary,
                 fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.padding(horizontal = 4.dp))
+        }
+        // Kind badge sits under the group/category badge, so long names only make the row taller.
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Badge(if (node.isGroup) s("badge_group") else s("category"), active = !node.isGroup)
             if (node.kind == TransactionKind.EXPENSE) {
                 Badge(s("badge_expense"), tint = ConsumoColors.Expense)
             } else {
                 Badge(s("badge_income"), tint = ConsumoColors.Income)
             }
         }
-        Badge(if (node.isGroup) s("badge_group") else s("category"), active = !node.isGroup)
     }
 }
 
