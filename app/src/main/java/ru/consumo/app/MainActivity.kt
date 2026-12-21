@@ -62,6 +62,8 @@ import ru.consumo.app.ui.SheetDialog
 import ru.consumo.app.ui.SheetHeader
 import ru.consumo.app.ui.SignalButton
 import ru.consumo.app.updater.UpdateInstaller
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import ru.consumo.app.ui.s
 
 class ConsumoApp : Application()
@@ -394,8 +396,32 @@ private fun UpdateModal(vm: AppViewModel, onDismiss: () -> Unit) {
                         Text(notes.take(400), color = ConsumoColors.TextSecondary, fontSize = 12.sp)
                     }
                     if (st.info.apkUrl != null) {
-                        SignalButton(s("download_install"), Modifier.fillMaxWidth()) {
-                            UpdateInstaller.downloadAndInstall(ctx, st.info.apkUrl)
+                        val scope = rememberCoroutineScope()
+                        var downloading by remember(st.info.tag) { mutableStateOf(false) }
+                        var failure by remember(st.info.tag) { mutableStateOf<String?>(null) }
+                        SignalButton(
+                            if (downloading) s("downloading") else s("download_install"),
+                            Modifier.fillMaxWidth()
+                        ) {
+                            if (downloading) return@SignalButton
+                            downloading = true
+                            failure = null
+                            scope.launch {
+                                val fileResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    UpdateInstaller.download(ctx, st.info.apkUrl)
+                                }
+                                fileResult
+                                    .onSuccess { file ->
+                                        val install = UpdateInstaller.install(ctx, file)
+                                        install.exceptionOrNull()?.let { failure = it.message }
+                                    }
+                                    .onFailure { failure = it.message }
+                                downloading = false
+                            }
+                        }
+                        failure?.let { message ->
+                            val text = if (message == "install_permission") s("install_permission") else s("install_failed") + ": " + message
+                            Text(text, color = ConsumoColors.Expense, fontSize = 12.sp)
                         }
                     } else {
                         OutlineButton(s("open_release"), Modifier.fillMaxWidth()) {
