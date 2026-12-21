@@ -28,7 +28,7 @@
 
 ## РЈСЃС‚Р°РЅРѕРІРєР°
 
-1. РЎРєР°С‡Р°Р№С‚Рµ РїРѕСЃР»РµРґРЅРёР№ `CONSUMO-prod-1.2.1.apk` РёР· СЂР°Р·РґРµР»Р° [Releases](https://github.com/suprasystems-ru/consumo/releases).
+1. РЎРєР°С‡Р°Р№С‚Рµ РїРѕСЃР»РµРґРЅРёР№ `CONSUMO-prod-1.2.2.apk` РёР· СЂР°Р·РґРµР»Р° [Releases](https://github.com/suprasystems-ru/consumo/releases).
 2. Р Р°Р·СЂРµС€РёС‚Рµ СѓСЃС‚Р°РЅРѕРІРєСѓ РёР· РЅРµРёР·РІРµСЃС‚РЅС‹С… РёСЃС‚РѕС‡РЅРёРєРѕРІ Рё СѓСЃС‚Р°РЅРѕРІРёС‚Рµ APK.
 3. Р”Р»СЏ СЃР±РѕСЂРєРё РёР· РёСЃС…РѕРґРЅРёРєРѕРІ: `./gradlew assembleRelease` (Android SDK 35, JDK 17).
 
@@ -73,7 +73,7 @@ Kotlin, Jetpack Compose, Material 3, Room (SQLite), Glance (РІРёРґР¶Рµ
 
 ### Install
 
-1. Download the latest `CONSUMO-prod-1.2.1.apk` from [Releases](https://github.com/suprasystems-ru/consumo/releases).
+1. Download the latest `CONSUMO-prod-1.2.2.apk` from [Releases](https://github.com/suprasystems-ru/consumo/releases).
 2. Allow installation from unknown sources and install the APK.
 3. Building from source: `./gradlew assembleRelease` (Android SDK 35, JDK 17).
 
@@ -118,7 +118,7 @@ Please star the project on GitHub в­ђ
 
 ### е®‰иЈ…
 
-1. д»Ћ [Releases](https://github.com/suprasystems-ru/consumo/releases) дё‹иЅЅжњЂж–°зљ„ `CONSUMO-prod-1.2.1.apk`гЂ‚
+1. д»Ћ [Releases](https://github.com/suprasystems-ru/consumo/releases) дё‹иЅЅжњЂж–°зљ„ `CONSUMO-prod-1.2.2.apk`гЂ‚
 2. е…Ѓи®ёд»ЋжњЄзџҐжќҐжєђе®‰иЈ…е№¶е®‰иЈ… APKгЂ‚
 3. д»Ћжєђз Ѓжћ„е»єпјљ`./gradlew assembleRelease`пј€Android SDK 35пјЊJDK 17пј‰гЂ‚
 

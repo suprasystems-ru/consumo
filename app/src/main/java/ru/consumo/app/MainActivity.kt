@@ -129,29 +129,33 @@ private fun ConsumoRoot(initialKind: String?, editingId: Long?) {
             }
         }
     ) { padding ->
-        Column(
+        // The drawer lives inside the padded content area, so it never overlaps
+        // the system status bar / notification shade.
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            AppBar(onMenu = { drawerOpen = true })
-            Tabs(selected = tab, onSelect = { tab = it })
-            Box(Modifier.weight(1f)) {
-                when (tab) {
-                    0 -> LedgerScreen(vm)
-                    1 -> CategoriesScreen(vm)
-                    else -> AnalyticsScreen(vm)
+            Column(modifier = Modifier.fillMaxSize()) {
+                AppBar(onMenu = { drawerOpen = true })
+                Tabs(selected = tab, onSelect = { tab = it })
+                Box(Modifier.weight(1f)) {
+                    when (tab) {
+                        0 -> LedgerScreen(vm)
+                        1 -> CategoriesScreen(vm)
+                        else -> AnalyticsScreen(vm)
+                    }
                 }
             }
+            ConsumoDrawer(
+                open = drawerOpen,
+                onDismiss = { drawerOpen = false },
+                onSettings = { drawerOpen = false; settingsOpen = true },
+                onCheckUpdates = { drawerOpen = false; updaterOpen = true },
+                onStar = { drawerOpen = false; starGithub(ctx) }
+            )
         }
     }
-        ConsumoDrawer(
-            open = drawerOpen,
-            onDismiss = { drawerOpen = false },
-            onSettings = { drawerOpen = false; settingsOpen = true },
-            onCheckUpdates = { drawerOpen = false; updaterOpen = true },
-            onStar = { drawerOpen = false; starGithub(ctx) }
-        )
         if (settingsOpen) {
             SettingsModal(vm, onDismiss = { settingsOpen = false })
         }
@@ -297,7 +301,12 @@ private fun ConsumoDrawer(
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(s("menu").uppercase(), color = ConsumoColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 1.sp)
-                OutlineButton("X", Modifier.width(48.dp)) { onDismiss() }
+                OutlineButton(
+                    "X",
+                    Modifier.width(48.dp),
+                    borderColor = ConsumoColors.Signal,
+                    contentColor = ConsumoColors.Signal
+                ) { onDismiss() }
             }
             DrawerItem(s("settings")) { onSettings() }
             DrawerItem(s("check_updates")) { onCheckUpdates() }
