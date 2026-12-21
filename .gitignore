@@ -5,3 +5,5 @@ local.properties
 *.iml
 .idea/
 .kotlin/
+CONSUMO-*.apk
+
