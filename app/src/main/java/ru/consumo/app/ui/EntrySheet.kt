@@ -118,7 +118,8 @@ fun EntrySheet(
                 onValueChange = { amountText = it },
                 label = s("amount"),
                 placeholder = "0.00",
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                requestFocusOnStart = editing == null
             )
 
             Column(Modifier.fillMaxWidth()) {

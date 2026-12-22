@@ -1,4 +1,4 @@
-# CONSUMO — личный учёт расходов и доходов
+﻿# CONSUMO — личный учёт расходов и доходов
 
 [English](#english) · [中文](#中文)
 
@@ -28,7 +28,7 @@
 
 ## Установка
 
-1. Скачайте последний `CONSUMO-prod-1.3.0.apk` из раздела [Releases](https://github.com/suprasystems-ru/consumo/releases).
+1. Скачайте последний `CONSUMO-prod-1.3.1.apk` из раздела [Releases](https://github.com/suprasystems-ru/consumo/releases).
 2. Разрешите установку из неизвестных источников и установите APK.
 3. Сборка из исходников: `gradlew.bat assembleRelease` (Android SDK 35, JDK 17).
 
