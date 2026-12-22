@@ -113,15 +113,13 @@ fun EntrySheet(
                 }
             }
 
-            LabeledBlock(s("amount")) {
-                ConsumoTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    placeholder = "0.00",
-                    modifier = Modifier.fillMaxWidth(),
-                    mono = true
-                )
-            }
+            AmountReadoutField(
+                value = amountText,
+                onValueChange = { amountText = it },
+                label = s("amount"),
+                placeholder = "0.00",
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Column(Modifier.fillMaxWidth()) {
                 Text(

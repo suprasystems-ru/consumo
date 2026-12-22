@@ -12,7 +12,7 @@
 - **Пиктограммы.** Полный набор Unicode-эмодзи (более 1800) с группами — каждая категория выглядит узнаваемо.
 - **Аналитика.** Иерархическое дерево расходов и доходов: суммы и доли агрегируются снизу вверх по категориям, группам и подгруппам. Группы сворачиваются и разворачиваются, по умолчанию видны только группы верхнего уровня.
 - **Гибкая фильтрация.** Один модальный фильтр: период (сегодня, неделя, месяц, произвольный диапазон, за всё время) и мультивыбор групп и категорий любого уровня с чекбоксами — отметка родителя автоматически отмечает всех потомков.
-- **Резервные копии.** Экспорт пользовательских данных (категорий, операций, настроек) в файл SQLite через системный файловый менеджер и импорт с проверкой целостности.
+- **Резервные копии.** В меню «Резервное копирование» можно выбрать, что сохранить: только категории, только журнал или всё вместе. Экспорт в файл SQLite через системный файловый менеджер и импорт с проверкой целостности — данные можно перенести на другое устройство.
 - **Сохранность данных.** При обновлении или переустановке APK пользовательские данные сохраняются.
 - **Виджет на рабочий стол.** Быстрый ввод расхода или дохода без открытия приложения.
 - **Три языка интерфейса.** Русский, английский, китайский — переключение в настройках (бургер-меню).
@@ -28,7 +28,7 @@
 
 ## Установка
 
-1. Скачайте последний `CONSUMO-prod-1.2.3.apk` из раздела [Releases](https://github.com/suprasystems-ru/consumo/releases).
+1. Скачайте последний `CONSUMO-prod-1.3.0.apk` из раздела [Releases](https://github.com/suprasystems-ru/consumo/releases).
 2. Разрешите установку из неизвестных источников и установите APK.
 3. Сборка из исходников: `gradlew.bat assembleRelease` (Android SDK 35, JDK 17).
 
@@ -54,7 +54,7 @@ Kotlin, Jetpack Compose, Material 3, Room (SQLite), Glance (виджет), corou
 - **Icons.** A full Unicode emoji set (1800+) organized in groups.
 - **Analytics.** A hierarchical tree of expenses and incomes: amounts and shares roll up through categories, groups and subgroups. Groups collapse and expand; only top-level groups are shown by default.
 - **Flexible filtering.** A single modal filter: period (today, week, month, custom range, all time) plus multi-select of groups and categories at any depth with checkboxes — checking a parent checks all its descendants.
-- **Backups.** Export your data (categories, transactions, settings) to an SQLite file via the system file picker and import it with integrity checks.
+- **Backups.** In the «Backup» menu choose what to save: categories only, journal only, or both. Export to an SQLite file via the system file picker and import with integrity checks.
 - **Data safety.** User data survives APK updates and reinstall.
 - **Home-screen widget.** Quick-add an expense or income without opening the app.
 - **Three languages.** Russian, English, Chinese — switchable in Settings (burger menu).
@@ -96,7 +96,7 @@ Please star the project on GitHub ⭐
 - **图标。** 完整 Unicode 表情符号集（1800+），按组分类。
 - **分析。** 收入与支出的层级树：金额和占比自下而上汇总到分类、分组和子分组。分组可折叠和展开，默认只显示顶级分组。
 - **灵活筛选。** 单一筛选弹窗：周期（今天、本周、本月、自定义区间、全部时间）以及任意层级分组和分类的复选多选 —— 勾选父级会自动勾选所有子级。
-- **备份。** 通过系统文件选择器将数据（分类、记录、设置）导出为 SQLite 文件，并可校验后导入。
+- **备份。** 在「备份」菜单中选择要保存的内容：仅分类、仅日志或全部。通过系统文件选择器导出为 SQLite 文件，并可校验后导入。
 - **数据安全。** 升级或重新安装 APK 后，用户数据保持不变。
 - **桌面小组件。** 无需打开应用即可快速记账。
 - **三种语言。** 俄语、英语、中文 —— 在设置（菜单）中切换。

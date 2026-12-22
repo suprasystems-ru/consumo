@@ -1,6 +1,7 @@
 package ru.consumo.app.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,6 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -220,16 +225,20 @@ fun SheetDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
+        val scrimInteraction = remember { MutableInteractionSource() }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
+                .clickable(interactionSource = scrimInteraction, indication = null) { onDismiss() }
                 .padding(top = 24.dp, bottom = 8.dp),
             contentAlignment = Alignment.BottomCenter
         ) {
+            val sheetInteraction = remember { MutableInteractionSource() }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clickable(interactionSource = sheetInteraction, indication = null) {}
                     .background(ConsumoColors.Elevated, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                     .border(1.dp, ConsumoColors.Signal, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                     .padding(16.dp)
@@ -248,13 +257,82 @@ fun SheetHeader(title: String, onClose: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(title.uppercase(), color = ConsumoColors.TextPrimary, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 14.sp)
-        OutlineButton(
-            text = "X",
-            onClick = onClose,
-            modifier = Modifier.width(48.dp),
-            borderColor = ConsumoColors.Signal,
-            contentColor = ConsumoColors.Signal
+        CloseIconButton(onClick = onClose)
+    }
+}
+
+@Composable
+fun CloseIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    color: Color = ConsumoColors.Signal
+) {
+    Box(
+        modifier = modifier
+            .size(width = 48.dp, height = 44.dp)
+            .background(ConsumoColors.Elevated, RoundedCornerShape(4.dp))
+            .border(1.dp, color, RoundedCornerShape(4.dp))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.size(16.dp)) {
+            val stroke = 2.dp.toPx()
+            drawLine(color, Offset(0f, 0f), Offset(size.width, size.height), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = stroke, cap = StrokeCap.Round)
+        }
+    }
+}
+
+@Composable
+fun AmountReadoutField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(ConsumoColors.ReadoutBackground, RoundedCornerShape(4.dp))
+            .border(1.dp, ConsumoColors.Border, RoundedCornerShape(4.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Text(
+            text = label.uppercase(),
+            color = ConsumoColors.TextSecondary,
+            fontSize = 11.sp,
+            letterSpacing = 1.2.sp
         )
+        Spacer(Modifier.height(4.dp))
+        Box {
+            if (value.isEmpty()) {
+                Text(
+                    text = placeholder,
+                    color = ConsumoColors.Nixie.copy(alpha = 0.45f),
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 1.sp
+                )
+            }
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
+                ),
+                textStyle = TextStyle(
+                    color = ConsumoColors.Nixie,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 1.sp
+                )
+            )
+        }
     }
 }
 

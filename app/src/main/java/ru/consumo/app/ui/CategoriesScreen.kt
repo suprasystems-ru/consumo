@@ -1,8 +1,5 @@
 package ru.consumo.app.ui
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,14 +39,6 @@ fun CategoriesScreen(vm: AppViewModel) {
     val categories by vm.categoriesState.collectAsState()
     var editorOpen by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<CategoryNode?>(null) }
-    var pendingImport by remember { mutableStateOf<Uri?>(null) }
-
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.sqlite3")) { uri ->
-        if (uri != null) vm.exportBackup(uri)
-    }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) pendingImport = uri
-    }
 
     Column(
         modifier = Modifier
@@ -66,14 +55,6 @@ fun CategoriesScreen(vm: AppViewModel) {
             SignalButton(s("add")) {
                 editing = null
                 editorOpen = true
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlineButton(s("export_backup"), Modifier.weight(1f)) {
-                exportLauncher.launch("consumo-backup-" + System.currentTimeMillis() + ".sqlite")
-            }
-            OutlineButton(s("import_backup"), Modifier.weight(1f)) {
-                importLauncher.launch(arrayOf("*/*"))
             }
         }
         val ordered = buildTreeOrder(categories)
@@ -112,24 +93,6 @@ fun CategoriesScreen(vm: AppViewModel) {
         )
     }
 
-    if (pendingImport != null) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { pendingImport = null },
-            containerColor = ConsumoColors.Elevated,
-            title = { Text(s("import_title"), color = ConsumoColors.TextPrimary) },
-            text = { Text(s("import_text"), color = ConsumoColors.TextSecondary) },
-            confirmButton = {
-                OutlineButton(s("replace"), borderColor = ConsumoColors.Signal, contentColor = ConsumoColors.Signal) {
-                    val uri = pendingImport
-                    pendingImport = null
-                    if (uri != null) vm.importBackup(uri) {}
-                }
-            },
-            dismissButton = {
-                OutlineButton(s("cancel")) { pendingImport = null }
-            }
-        )
-    }
 }
 
 private fun buildTreeOrder(nodes: List<CategoryNode>): List<CategoryNode> {

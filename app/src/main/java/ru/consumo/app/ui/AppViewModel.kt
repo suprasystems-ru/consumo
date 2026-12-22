@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.consumo.app.MainActivity
 import ru.consumo.app.data.db.AppDatabase
+import ru.consumo.app.data.repo.BackupScope
 import ru.consumo.app.data.repo.BackupManager
 import ru.consumo.app.data.repo.LedgerRepository
 import ru.consumo.app.domain.model.AnalyticsSummary
@@ -321,9 +322,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun exportBackup(uri: Uri) {
+    fun exportBackup(uri: Uri, scope: BackupScope = BackupScope.ALL) {
         viewModelScope.launch {
-            backupManager.exportTo(uri)
+            backupManager.exportTo(uri, scope)
                 .onSuccess { _message.value = tr("backup_saved") }
                 .onFailure { _message.value = tr(it.message ?: "backup_save_failed") }
         }

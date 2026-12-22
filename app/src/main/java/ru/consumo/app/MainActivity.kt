@@ -2,9 +2,12 @@ package ru.consumo.app
 
 import android.app.Application
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,6 +27,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -45,9 +49,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.consumo.app.domain.model.TransactionKind
+import ru.consumo.app.data.repo.BackupScope
 import ru.consumo.app.ui.AnalyticsScreen
 import ru.consumo.app.ui.AppViewModel
 import ru.consumo.app.ui.CategoriesScreen
+import ru.consumo.app.ui.CloseIconButton
 import ru.consumo.app.ui.EntrySheet
 import ru.consumo.app.ui.LedgerScreen
 import ru.consumo.app.ui.theme.ConsumoColors
@@ -99,6 +105,7 @@ private fun ConsumoRoot(initialKind: String?, editingId: Long?) {
     var drawerOpen by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var updaterOpen by remember { mutableStateOf(false) }
+    var backupOpen by remember { mutableStateOf(false) }
     var quickAddOpen by remember { mutableStateOf(initialKind != null || editingId != null) }
     val transactions by vm.transactionsState.collectAsState()
     val categories by vm.categoriesState.collectAsState()
@@ -153,6 +160,7 @@ private fun ConsumoRoot(initialKind: String?, editingId: Long?) {
                 open = drawerOpen,
                 onDismiss = { drawerOpen = false },
                 onSettings = { drawerOpen = false; settingsOpen = true },
+                onBackup = { drawerOpen = false; backupOpen = true },
                 onCheckUpdates = { drawerOpen = false; updaterOpen = true },
                 onStar = { drawerOpen = false; starGithub(ctx) }
             )
@@ -163,6 +171,9 @@ private fun ConsumoRoot(initialKind: String?, editingId: Long?) {
         }
         if (updaterOpen) {
             UpdateModal(vm, onDismiss = { updaterOpen = false })
+        }
+        if (backupOpen) {
+            BackupModal(vm, onDismiss = { backupOpen = false })
         }
     }
 
@@ -280,6 +291,7 @@ private fun ConsumoDrawer(
     open: Boolean,
     onDismiss: () -> Unit,
     onSettings: () -> Unit,
+    onBackup: () -> Unit,
     onCheckUpdates: () -> Unit,
     onStar: () -> Unit
 ) {
@@ -297,20 +309,19 @@ private fun ConsumoDrawer(
                 .fillMaxWidth(0.78f)
                 .background(ConsumoColors.Elevated)
                 .border(1.dp, ConsumoColors.Signal)
-                .clickable(enabled = false) {}
+                .clickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = null
+                ) {}
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(s("menu").uppercase(), color = ConsumoColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 1.sp)
-                OutlineButton(
-                    "X",
-                    Modifier.width(48.dp),
-                    borderColor = ConsumoColors.Signal,
-                    contentColor = ConsumoColors.Signal
-                ) { onDismiss() }
+                CloseIconButton(onClick = { onDismiss() })
             }
             DrawerItem(s("settings")) { onSettings() }
+            DrawerItem(s("backup")) { onBackup() }
             DrawerItem(s("check_updates")) { onCheckUpdates() }
             DrawerItem(s("star_github")) { onStar() }
         }
@@ -361,6 +372,93 @@ private fun SettingsModal(vm: AppViewModel, onDismiss: () -> Unit) {
         }
     }
 }
+
+@Composable
+private fun BackupModal(vm: AppViewModel, onDismiss: () -> Unit) {
+    var scope by remember { mutableStateOf(BackupScope.ALL) }
+    var pendingImport by remember { mutableStateOf<Uri?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.sqlite3")
+    ) { uri ->
+        if (uri != null) vm.exportBackup(uri, scope)
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) pendingImport = uri
+    }
+    SheetDialog(onDismiss = onDismiss) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SheetHeader(s("backup"), onDismiss)
+            LabeledBlock(s("backup_what")) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val options = listOf(
+                        BackupScope.CATEGORIES to s("backup_categories"),
+                        BackupScope.JOURNAL to s("backup_journal"),
+                        BackupScope.ALL to s("backup_all")
+                    )
+                    options.forEach { (item, label) ->
+                        val active = item == scope
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    if (active) Color(0x29E85D2A) else ConsumoColors.ReadoutBackground,
+                                    RoundedCornerShape(4.dp)
+                                )
+                                .border(
+                                    1.dp,
+                                    if (active) ConsumoColors.Signal else ConsumoColors.Border,
+                                    RoundedCornerShape(4.dp)
+                                )
+                                .clickable { scope = item }
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                if (active) "◉ " else "○ ",
+                                color = if (active) ConsumoColors.Nixie else ConsumoColors.TextSecondary,
+                                fontSize = 13.sp
+                            )
+                            Text(
+                                label,
+                                color = ConsumoColors.TextPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    }
+                }
+            }
+            SignalButton(s("export_backup"), Modifier.fillMaxWidth()) {
+                val fileName = "consumo-backup" + scope.fileNamePart + "-" + System.currentTimeMillis() + ".sqlite"
+                exportLauncher.launch(fileName)
+            }
+            OutlineButton(s("import_backup"), Modifier.fillMaxWidth()) {
+                importLauncher.launch(arrayOf("*/*"))
+            }
+        }
+    }
+    pendingImport?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            containerColor = ConsumoColors.Elevated,
+            title = { Text(s("import_title"), color = ConsumoColors.TextPrimary) },
+            text = { Text(s("import_text"), color = ConsumoColors.TextSecondary) },
+            confirmButton = {
+                OutlineButton(s("replace"), borderColor = ConsumoColors.Signal, contentColor = ConsumoColors.Signal) {
+                    pendingImport = null
+                    vm.importBackup(uri) {}
+                    onDismiss()
+                }
+            },
+            dismissButton = {
+                OutlineButton(s("cancel")) { pendingImport = null }
+            }
+        )
+    }
+}
+
 
 @Composable
 private fun UpdateModal(vm: AppViewModel, onDismiss: () -> Unit) {
