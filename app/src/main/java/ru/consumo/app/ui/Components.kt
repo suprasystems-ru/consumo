@@ -223,6 +223,7 @@ fun <T> DropdownSelector(
 @Composable
 fun SheetDialog(
     onDismiss: () -> Unit,
+    expandedHeight: Boolean = false,
     content: @Composable () -> Unit
 ) {
     Dialog(
@@ -235,7 +236,7 @@ fun SheetDialog(
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .clickable(interactionSource = scrimInteraction, indication = null) { onDismiss() }
-                .padding(top = 24.dp, bottom = 8.dp),
+                .padding(top = if (expandedHeight) 12.dp else 24.dp, bottom = 8.dp),
             contentAlignment = Alignment.BottomCenter
         ) {
             val sheetInteraction = remember { MutableInteractionSource() }

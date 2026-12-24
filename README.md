@@ -28,7 +28,7 @@
 
 ## Установка
 
-1. Скачайте последний `CONSUMO-prod-1.3.1.apk` из раздела [Releases](https://github.com/suprasystems-ru/consumo/releases).
+1. Скачайте последний `CONSUMO-prod-1.4.0.apk` из раздела [Releases](https://github.com/suprasystems-ru/consumo/releases).
 2. Разрешите установку из неизвестных источников и установите APK.
 3. Сборка из исходников: `gradlew.bat assembleRelease` (Android SDK 35, JDK 17).
 
@@ -70,7 +70,7 @@ Kotlin, Jetpack Compose, Material 3, Room (SQLite), Glance (виджет), corou
 
 ### Install
 
-1. Download the latest `CONSUMO-prod-1.2.3.apk` from [Releases](https://github.com/suprasystems-ru/consumo/releases).
+1. Download the latest `CONSUMO-prod-1.4.0.apk` from [Releases](https://github.com/suprasystems-ru/consumo/releases).
 2. Allow installation from unknown sources and install the APK.
 3. Building from source: `gradlew.bat assembleRelease` (Android SDK 35, JDK 17).
 
@@ -112,7 +112,7 @@ Please star the project on GitHub ⭐
 
 ### 安装
 
-1. 从 [Releases](https://github.com/suprasystems-ru/consumo/releases) 下载最新的 `CONSUMO-prod-1.2.3.apk`。
+1. 从 [Releases](https://github.com/suprasystems-ru/consumo/releases) 下载最新的 `CONSUMO-prod-1.4.0.apk`。
 2. 允许从未知来源安装并安装 APK。
 3. 从源码构建：`gradlew.bat assembleRelease`（Android SDK 35，JDK 17）。
 

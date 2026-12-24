@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -40,6 +43,12 @@ import ru.consumo.app.domain.model.TransactionView
 import ru.consumo.app.ui.theme.ConsumoColors
 import java.util.Calendar
 
+/** Category grid: 6 columns, 3 visible rows; the rest is reachable with the inner vertical scroll. */
+private const val CATEGORY_GRID_COLUMNS = 6
+private const val CATEGORY_GRID_VISIBLE_ROWS = 3
+private val CategoryTileHeight = 58.dp
+private val CategoryGridSpacing = 6.dp
+
 @Composable
 fun EntrySheet(
     allCategories: List<CategoryNode>,
@@ -61,10 +70,10 @@ fun EntrySheet(
 
     val errorAmount = s("enter_amount_positive")
     val errorCategory = s("select_category")
-    val top = topCategoriesFrom(allCategories, kind)
+    val grid = gridCategories(allCategories, kind)
     val leaf = leafCategoriesFrom(allCategories, kind)
     // Keep a sensible default category when creating, without mutating state during composition.
-    val effectiveSelectedId = selectedCategoryId ?: if (editing == null) top.firstOrNull()?.id else null
+    val effectiveSelectedId = selectedCategoryId ?: if (editing == null) grid.firstOrNull()?.id else null
     val selectedNode = allCategories.firstOrNull { it.id == effectiveSelectedId }
 
     fun openDatePicker() {
@@ -88,9 +97,11 @@ fun EntrySheet(
         }.show()
     }
 
-    SheetDialog(onDismiss = onDismiss) {
+    SheetDialog(onDismiss = onDismiss, expandedHeight = true) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SheetHeader(
@@ -105,11 +116,11 @@ fun EntrySheet(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 KindActionButton(s("btn_income"), TransactionKind.INCOME, Modifier.weight(1f)) {
                     kind = TransactionKind.INCOME
-                    if (editing == null) selectedCategoryId = topCategoriesFrom(allCategories, TransactionKind.INCOME).firstOrNull()?.id
+                    if (editing == null) selectedCategoryId = gridCategories(allCategories, TransactionKind.INCOME).firstOrNull()?.id
                 }
                 KindActionButton(s("btn_expense"), TransactionKind.EXPENSE, Modifier.weight(1f)) {
                     kind = TransactionKind.EXPENSE
-                    if (editing == null) selectedCategoryId = topCategoriesFrom(allCategories, TransactionKind.EXPENSE).firstOrNull()?.id
+                    if (editing == null) selectedCategoryId = gridCategories(allCategories, TransactionKind.EXPENSE).firstOrNull()?.id
                 }
             }
 
@@ -129,24 +140,12 @@ fun EntrySheet(
                     fontSize = 12.sp
                 )
                 Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val tiles: List<Any?> = top + listOf(null) // six columns with "..." last
-                    tiles.forEach { item ->
-                        if (item == null) {
-                            CategoryTile(icon = "•••", label = s("all_tile"), selected = false, modifier = Modifier.weight(1f)) {
-                                showAllCategories = true
-                            }
-                        } else {
-                            val node = item as CategoryNode
-                            CategoryTile(
-                                icon = node.iconKey,
-                                label = node.name,
-                                selected = node.id == effectiveSelectedId,
-                                modifier = Modifier.weight(1f)
-                            ) { selectedCategoryId = node.id }
-                        }
-                    }
-                }
+                CategoryGrid(
+                    categories = grid,
+                    selectedId = effectiveSelectedId,
+                    onPick = { selectedCategoryId = it.id },
+                    onAll = { showAllCategories = true }
+                )
             }
 
             LabeledBlock(s("date_time")) {
@@ -212,14 +211,47 @@ fun EntrySheet(
     }
 }
 
+/** 3×6 button grid: the first cell is the «Все» button, the rest are categories by usage frequency. */
+@Composable
+private fun CategoryGrid(
+    categories: List<CategoryNode>,
+    selectedId: Long?,
+    onPick: (CategoryNode) -> Unit,
+    onAll: () -> Unit
+) {
+    val cellHeight = CategoryTileHeight * CATEGORY_GRID_VISIBLE_ROWS + CategoryGridSpacing * (CATEGORY_GRID_VISIBLE_ROWS - 1)
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(CATEGORY_GRID_COLUMNS),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(cellHeight)
+            .background(ConsumoColors.ReadoutBackground, RoundedCornerShape(4.dp))
+            .border(1.dp, ConsumoColors.Border, RoundedCornerShape(4.dp))
+            .padding(4.dp),
+        verticalArrangement = Arrangement.spacedBy(CategoryGridSpacing),
+        horizontalArrangement = Arrangement.spacedBy(CategoryGridSpacing)
+    ) {
+        item(key = "all") {
+            CategoryTile(icon = "•••", label = s("all_tile"), selected = false) { onAll() }
+        }
+        itemsIndexed(categories, key = { _, node -> node.id }) { _, node ->
+            CategoryTile(
+                icon = node.iconKey,
+                label = node.name,
+                selected = node.id == selectedId
+            ) { onPick(node) }
+        }
+    }
+}
+
 @Composable
 private fun CategoryTile(icon: String, label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(
         modifier = modifier
-            .height(58.dp)
+            .height(CategoryTileHeight)
             .clip(RoundedCornerShape(4.dp))
             .background(ConsumoColors.ReadoutBackground)
-            .border(if (selected) 1.dp else 1.dp, if (selected) ConsumoColors.Nixie else ConsumoColors.Border, RoundedCornerShape(4.dp))
+            .border(1.dp, if (selected) ConsumoColors.Nixie else ConsumoColors.Border, RoundedCornerShape(4.dp))
             .clickable { onClick() }
             .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -290,11 +322,11 @@ fun AllCategoriesDialog(
     }
 }
 
-private fun topCategoriesFrom(all: List<CategoryNode>, kind: TransactionKind): List<CategoryNode> {
+/** Selectable leaf categories of one kind, most used first. */
+fun gridCategories(all: List<CategoryNode>, kind: TransactionKind): List<CategoryNode> {
     val parentIds = all.mapNotNull { it.parentId }.toSet()
     return all.filter { it.kind == kind && !it.isGroup && !it.isArchived && it.id !in parentIds }
         .sortedWith(compareByDescending<CategoryNode> { it.usageCount }.thenBy { it.name })
-        .take(5)
 }
 
 private fun leafCategoriesFrom(all: List<CategoryNode>, kind: TransactionKind): List<CategoryNode> {
